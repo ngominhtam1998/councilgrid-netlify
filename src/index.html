@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CouncilGrid — Multi-Model Engineering Decision Desk | Netlify AI Gateway</title>
+    <meta
+      name="description"
+      content="Query OpenAI, Google Gemini, and Anthropic side-by-side in one zero-key Netlify AI Gateway call to surface engineering consensus, dissents, and sole-catch blind spots."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Architectural Instrument Bar -->
+      <header class="topbar" role="banner">
+        <div class="topbar-inner">
+          <div class="brand-cluster">
+            <img src="/favicon.svg" alt="" width="28" height="28" class="brand-mark" />
+            <div class="brand-copy">
+              <span class="brand-name">COUNCILGRID</span>
+              <span class="brand-divider" aria-hidden="true">/</span>
+              <span class="brand-sub">3-MODEL ENGINEERING DECISION DESK</span>
+            </div>
+          </div>
+
+          <div class="topbar-controls">
+            <button
+              type="button"
+              id="gatewayStatusBadge"
+              class="gateway-pill is-loading"
+              aria-haspopup="dialog"
+              aria-controls="telemetryDrawer"
+              title="Open Netlify AI Gateway Telemetry Drawer"
+            >
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="gatewayStatusText">PROBING NETLIFY AI GATEWAY...</span>
+            </button>
+
+            <button
+              type="button"
+              id="openTelemetryBtn"
+              class="btn btn-ghost btn-sm"
+              aria-haspopup="dialog"
+              aria-controls="telemetryDrawer"
+            >
+              <span>Gateway Telemetry</span>
+              <span id="providerCountPill" class="mono-chip">0/3</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Swiss Precision Workspace -->
+      <main class="workspace" id="mainWorkspace">
+        <!-- Left Rail: Work Tool Selector & Briefing Desk -->
+        <aside class="briefing-rail" aria-label="Decision Briefing Controls">
+          <section class="panel panel-briefing">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">01 // WORKFLOW TEMPLATE</p>
+                <h1 class="panel-title">Convene Engineering Council</h1>
+              </div>
+              <span class="mono-tag">ZERO USER KEYS</span>
+            </div>
+
+            <div class="template-grid" id="templateGrid" role="radiogroup" aria-label="Work tool templates">
+              <!-- Populated dynamically from templates -->
+            </div>
+
+            <form id="councilForm" class="briefing-form" novalidate>
+              <div class="field-group">
+                <label for="decisionTitle" class="field-label">
+                  <span>DECISION TITLE</span>
+                  <span class="field-hint">Shown in ADR &amp; PNG Card</span>
+                </label>
+                <input
+                  id="decisionTitle"
+                  name="title"
+                  type="text"
+                  maxlength="120"
+                  required
+                  autocomplete="off"
+                  class="text-input"
+                  placeholder="e.g., Checkout p99 Latency Spike Post-v2.48.3"
+                />
+              </div>
+
+              <div class="field-group">
+                <label for="decisionPrompt" class="field-label">
+                  <span>TECHNICAL CONTEXT / ALERT / DIFF</span>
+                  <span id="charCounter" class="mono-counter">0 / 1800</span>
+                </label>
+                <textarea
+                  id="decisionPrompt"
+                  name="prompt"
+                  rows="7"
+                  maxlength="1800"
+                  required
+                  class="text-area"
+                  placeholder="Paste production alert metrics, RFC trade-offs, PR release summary, or customer escalation details..."
+                ></textarea>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">
+                  <span>TEAM RISK POSTURE</span>
+                  <span class="field-hint">Shapes model strictness</span>
+                </span>
+                <div class="posture-switch" role="radiogroup" aria-label="Team risk posture">
+                  <button type="button" class="posture-btn is-active" data-posture="balanced" aria-pressed="true">
+                    Balanced
+                  </button>
+                  <button type="button" class="posture-btn" data-posture="strict" aria-pressed="false">
+                    Strict Prod
+                  </button>
+                  <button type="button" class="posture-btn" data-posture="velocity" aria-pressed="false">
+                    Velocity
+                  </button>
+                </div>
+              </div>
+
+              <div id="formError" class="inline-alert" role="alert" hidden></div>
+
+              <div class="cta-row">
+                <button type="submit" id="runCouncilBtn" class="btn btn-primary btn-run">
+                  <span id="runCouncilLabel">Run 3-Model Council</span>
+                  <kbd class="kbd-hint">Ctrl+↵</kbd>
+                </button>
+                <button type="button" id="resetSampleBtn" class="btn btn-outline" title="Restore selected template default">
+                  Reset
+                </button>
+              </div>
+            </form>
+
+            <div class="credit-note">
+              <span class="credit-dot" aria-hidden="true"></span>
+              <span id="modeFootNote">
+                One parallel call routes OpenAI + Gemini + Anthropic through Netlify AI Gateway with per-IP credit guard.
+              </span>
+            </div>
+          </section>
+
+          <!-- Recent Deliberations History -->
+          <section class="panel panel-history" aria-label="Recent council decisions">
+            <div class="panel-header compact">
+              <p class="eyebrow">02 // SESSION LOG</p>
+              <span id="historyCount" class="mono-chip">0</span>
+            </div>
+            <ul id="historyList" class="history-list">
+              <li class="history-empty">Run a council to log decisions locally.</li>
+            </ul>
+          </section>
+        </aside>
+
+        <!-- Right Desk: Consensus Meter, 3 Frontier Models, Blind-Spot Matrix & ADR Export -->
+        <section class="decision-desk" aria-label="Multi-Model Consensus Output">
+          <!-- Executive Consensus Header Card -->
+          <section class="panel consensus-bar" aria-live="polite">
+            <div class="consensus-top">
+              <div class="consensus-primary">
+                <div class="consensus-badges">
+                  <span id="runStateBadge" class="state-chip">SAMPLE BRIEFING</span>
+                  <span id="consensusVerdictChip" class="verdict-stamp is-split">SPLIT 2–1 · BLOCK vs CAUTION</span>
+                </div>
+                <h2 id="activeDecisionTitle" class="decision-heading">Checkout p99 Latency Spike Post-v2.48.3</h2>
+              </div>
+
+              <div class="consensus-actions">
+                <button type="button" id="exportCardBtn" class="btn btn-outline btn-sm">
+                  Export 1200×630 PNG
+                </button>
+                <button type="button" id="quickCopyAdrBtn" class="btn btn-secondary btn-sm">
+                  Copy ADR
+                </button>
+              </div>
+            </div>
+
+            <div class="metrics-strip">
+              <div class="metric-cell metric-meter">
+                <div class="metric-label-row">
+                  <span class="metric-label">ALIGNMENT METER</span>
+                  <span id="consensusScoreValue" class="metric-value mono-num">62%</span>
+                </div>
+                <div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62" id="consensusMeterBar">
+                  <div class="meter-fill" id="consensusMeterFill" style="width: 62%"></div>
+                </div>
+              </div>
+
+              <div class="metric-cell">
+                <span class="metric-label">ACTIVE QUORUM</span>
+                <span id="quorumValue" class="metric-value mono-num">3 / 3</span>
+              </div>
+
+              <div class="metric-cell">
+                <span class="metric-label">SOLE-CATCH BLIND SPOTS</span>
+                <span id="soleCatchValue" class="metric-value mono-num is-danger">3</span>
+              </div>
+
+              <div class="metric-cell">
+                <span class="metric-label">PARALLEL LATENCY</span>
+                <span id="latencyValue" class="metric-value mono-num">785 ms</span>
+              </div>
+
+              <div class="metric-cell">
+                <span class="metric-label">GATEWAY ROUTE</span>
+                <span id="routeValue" class="metric-value mono-sm">READY</span>
+              </div>
+            </div>
+
+            <div class="recommendation-banner">
+              <span class="rec-label">SYNTHESIZED ACTION</span>
+              <p id="recommendedActionText" class="rec-text"></p>
+            </div>
+          </section>
+
+          <!-- 3-Column Frontier Model Grid -->
+          <section class="models-grid" id="modelsGrid" aria-label="Side-by-side frontier model verdicts">
+            <!-- Populated dynamically with OpenAI, Gemini, Anthropic cards -->
+          </section>
+
+          <!-- Bottom Analysis Deck: Blind-Spot Radar + Copy-Paste Decision Record -->
+          <div class="analysis-deck">
+            <section class="panel panel-blindspots" aria-label="Blind-spot and dissent matrix">
+              <div class="panel-header compact">
+                <div>
+                  <p class="eyebrow">03 // DISSENT &amp; BLIND-SPOT RADAR</p>
+                  <h3 class="section-title">Risks Missed by the Majority</h3>
+                </div>
+                <span id="blindSpotSummaryTag" class="mono-chip is-danger">SOLE CATCHES</span>
+              </div>
+              <div id="blindSpotList" class="blindspot-list">
+                <!-- Populated dynamically -->
+              </div>
+            </section>
+
+            <section class="panel panel-export" aria-label="Copy-paste decision record">
+              <div class="panel-header compact">
+                <div>
+                  <p class="eyebrow">04 // DECISION ARTIFACT</p>
+                  <h3 class="section-title">Copy-Paste Record</h3>
+                </div>
+                <div class="export-tabs" role="tablist" aria-label="Export format">
+                  <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-export-tab="adrMarkdown">
+                    ADR
+                  </button>
+                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-export-tab="slackSummary">
+                    Slack
+                  </button>
+                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-export-tab="jiraMarkdown">
+                    Jira
+                  </button>
+                </div>
+              </div>
+
+              <pre id="exportPreview" class="export-code" tabindex="0"></pre>
+
+              <div class="export-footer">
+                <span id="exportFormatHint" class="mono-meta">Markdown ADR · Ready for GitHub / Notion</span>
+                <button type="button" id="copyRecordBtn" class="btn btn-primary btn-sm">
+                  Copy Markdown
+                </button>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <!-- Subtle Architectural Footer -->
+      <footer class="app-footer">
+        <div class="footer-inner">
+          <span><strong>CouncilGrid</strong> — Built for Netlify Unwrapped 2026 (Work Tools) · Zero-Key Multi-Provider Consensus via <strong>Netlify AI Gateway</strong></span>
+          <span class="mono-meta">MIT Licensed · Pure Node ESM · 0 User API Keys</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Slide-Over AI Gateway Telemetry Drawer -->
+    <div id="telemetryBackdrop" class="drawer-backdrop" hidden></div>
+    <aside
+      id="telemetryDrawer"
+      class="telemetry-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="telemetryTitle"
+      hidden
+    >
+      <div class="drawer-header">
+        <div>
+          <p class="eyebrow">LIVE RUNTIME INSPECTION · GET /API/GATEWAY-STATUS</p>
+          <h2 id="telemetryTitle" class="drawer-title">Netlify AI Gateway Telemetry</h2>
+        </div>
+        <button type="button" id="closeTelemetryBtn" class="btn-icon" aria-label="Close telemetry drawer">
+          ✕
+        </button>
+      </div>
+
+      <div class="drawer-body" id="telemetryDrawerBody">
+        <!-- Populated dynamically from /api/gateway-status -->
+      </div>
+    </aside>
+
+    <!-- 1200x630 Executive Decision Card Modal -->
+    <div id="cardModalBackdrop" class="modal-backdrop" hidden>
+      <div
+        id="cardModal"
+        class="card-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cardModalTitle"
+      >
+        <div class="drawer-header">
+          <div>
+            <p class="eyebrow">CANVAS 2D EXPORT · 1200×630 PNG</p>
+            <h2 id="cardModalTitle" class="drawer-title">Executive Decision Card</h2>
+          </div>
+          <button type="button" id="closeCardModalBtn" class="btn-icon" aria-label="Close card preview">
+            ✕
+          </button>
+        </div>
+        <div class="card-modal-body">
+          <div class="canvas-frame">
+            <canvas id="decisionCardCanvas" width="1200" height="630"></canvas>
+          </div>
+          <div class="card-modal-actions">
+            <span class="mono-meta">1200 × 630 px · Crisp PNG · Ready for Slack, Linear, PRs &amp; Postmortems</span>
+            <div class="modal-btn-group">
+              <button type="button" id="downloadCardPngBtn" class="btn btn-primary btn-sm">
+                Download PNG
+              </button>
+              <button type="button" id="closeCardModalBtn2" class="btn btn-outline btn-sm">
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
