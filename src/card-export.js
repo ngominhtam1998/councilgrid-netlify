@@ -293,14 +293,14 @@ export function renderExecutiveCardCanvas(canvas, decision) {
 
     // Headline (wrapped max 3 lines)
     ctx.fillStyle = "#111827";
-    ctx.font = "600 13.5px 'Segoe UI', system-ui, sans-serif";
+    ctx.font = "600 13px 'Segoe UI', system-ui, sans-serif";
     const headLines = wrapLines(ctx, a.headline, cardW - 28, 3);
     headLines.forEach((line, li) => {
-      ctx.fillText(line, cx + 14, cardY + 103 + li * 19);
+      ctx.fillText(line, cx + 14, cardY + 98 + li * 17);
     });
 
-    // Unique risk micro-box at card bottom
-    drawRoundedRect(ctx, cx + 12, cardY + 162, cardW - 24, 56, 4);
+    // Unique risk micro-box at card bottom (3 clean lines, zero awkward truncation)
+    drawRoundedRect(ctx, cx + 12, cardY + 150, cardW - 24, 68, 4);
     ctx.fillStyle = "#FFFFFF";
     ctx.fill();
     ctx.strokeStyle = "#E5E7EB";
@@ -309,13 +309,13 @@ export function renderExecutiveCardCanvas(canvas, decision) {
 
     ctx.fillStyle = m.accent || "#2563EB";
     ctx.font = "700 10px Consolas, 'Courier New', monospace";
-    ctx.fillText(`FLAGGED RISK · ${a.uniqueRisk?.category || "RISK"}`, cx + 20, cardY + 177);
+    ctx.fillText(`FLAGGED RISK · ${a.uniqueRisk?.category || "RISK"}`, cx + 20, cardY + 164);
 
     ctx.fillStyle = "#374151";
-    ctx.font = "500 11.5px 'Segoe UI', system-ui, sans-serif";
-    const riskLines = wrapLines(ctx, a.uniqueRisk?.title || "", cardW - 40, 2);
+    ctx.font = "500 11px 'Segoe UI', system-ui, sans-serif";
+    const riskLines = wrapLines(ctx, a.uniqueRisk?.title || "", cardW - 40, 3);
     riskLines.forEach((line, li) => {
-      ctx.fillText(line, cx + 20, cardY + 194 + li * 15);
+      ctx.fillText(line, cx + 20, cardY + 180 + li * 13.5);
     });
   });
 

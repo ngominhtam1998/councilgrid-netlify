@@ -618,3 +618,33 @@ test("21. End-to-end local HTTP server mounts dist/ static assets and both API e
     await srv.close();
   }
 });
+
+test("22. Live gateway automatically falls back to verified secondary model alias on HTTP 404 model_not_found", async () => {
+  const seenModels = [];
+  const mockFetch = async (url, init) => {
+    const body = JSON.parse(init.body);
+    seenModels.push(body.model);
+    if (body.model === "gpt-5.4-nano") {
+      return new Response(JSON.stringify({ error: { message: "Model gpt-5.4-nano not found" } }), { status: 404 });
+    }
+    return makeJsonResponse({
+      choices: [{ message: { content: JSON.stringify(sampleAnalysisPayload({ verdict: "CAUTION", actionLabel: "HOLD" })) } }],
+    });
+  };
+
+  const results = await runLiveGatewayCouncil({
+    templateId: "release",
+    title: "Fallback Model Test",
+    prompt: "Testing automatic fallback from primary model alias to secondary official Netlify AI Gateway model.",
+    posture: "balanced",
+    env: {
+      OPENAI_BASE_URL: "https://gw.netlify.test/openai/v1",
+      OPENAI_API_KEY: "tok",
+    },
+    fetchImpl: mockFetch,
+  });
+
+  assert.deepEqual(seenModels, ["gpt-5.4-nano", "gpt-5-nano"]);
+  assert.equal(results[0].status, "ok");
+  assert.equal(results[0].model, "gpt-5-nano");
+});

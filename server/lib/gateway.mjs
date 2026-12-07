@@ -20,6 +20,7 @@ export function getProviderConfigs(env = process.env) {
       providerName: "OpenAI",
       accent: "#2563EB",
       model: env.COUNCIL_OPENAI_MODEL || "gpt-5.4-nano",
+      fallbackModels: ["gpt-5-nano", "gpt-4o-mini"],
       envKeyVar: "OPENAI_API_KEY",
       envUrlVar: "OPENAI_BASE_URL",
       baseUrl: env.OPENAI_BASE_URL || "",
@@ -30,6 +31,7 @@ export function getProviderConfigs(env = process.env) {
       providerName: "Google Gemini",
       accent: "#059669",
       model: env.COUNCIL_GEMINI_MODEL || "gemini-3.5-flash-lite",
+      fallbackModels: ["gemini-flash-lite-latest", "gemini-3.8-flash"],
       envKeyVar: "GEMINI_API_KEY",
       envUrlVar: "GOOGLE_GEMINI_BASE_URL",
       baseUrl: env.GOOGLE_GEMINI_BASE_URL || "",
@@ -40,6 +42,7 @@ export function getProviderConfigs(env = process.env) {
       providerName: "Anthropic",
       accent: "#D97706",
       model: env.COUNCIL_ANTHROPIC_MODEL || "claude-haiku-5-5",
+      fallbackModels: ["claude-haiku-4-5", "claude-sonnet-5-5"],
       envKeyVar: "ANTHROPIC_API_KEY",
       envUrlVar: "ANTHROPIC_BASE_URL",
       baseUrl: env.ANTHROPIC_BASE_URL || "",
@@ -472,56 +475,73 @@ export async function runLiveGatewayCouncil({
     }
 
     const started = Date.now();
-    try {
-      const caller =
-        cfg.providerId === "openai"
-          ? callOpenAIProvider
-          : cfg.providerId === "gemini"
-          ? callGeminiProvider
-          : callAnthropicProvider;
+    const candidates = [cfg.model, ...(cfg.fallbackModels || []).filter((m) => m !== cfg.model)];
+    let lastErr = null;
+    const caller =
+      cfg.providerId === "openai"
+        ? callOpenAIProvider
+        : cfg.providerId === "gemini"
+        ? callGeminiProvider
+        : callAnthropicProvider;
 
-      const response = await caller({
-        baseUrl: effectiveUrl,
-        apiKey: effectiveKey,
-        model: cfg.model,
-        systemPrompt,
-        userPrompt,
-        maxTokens,
-        timeoutMs,
-        fetchImpl,
-      });
+    for (let ci = 0; ci < candidates.length; ci += 1) {
+      const activeModel = candidates[ci];
+      const elapsed = Date.now() - started;
+      const remainingTimeout = Math.max(4000, timeoutMs - elapsed);
+      try {
+        const response = await caller({
+          baseUrl: effectiveUrl,
+          apiKey: effectiveKey,
+          model: activeModel,
+          systemPrompt,
+          userPrompt,
+          maxTokens,
+          timeoutMs: remainingTimeout,
+          fetchImpl,
+        });
 
-      const parsed = extractJsonObject(response.rawText);
-      const analysis = normalizeModelAnalysis(parsed, template);
-      const latencyMs = Math.max(1, Date.now() - started);
+        const parsed = extractJsonObject(response.rawText);
+        const analysis = normalizeModelAnalysis(parsed, template);
+        const latencyMs = Math.max(1, Date.now() - started);
 
-      return {
-        providerId: cfg.providerId,
-        providerName: cfg.providerName,
-        accent: cfg.accent,
-        model: cfg.model,
-        status: "ok",
-        mode: "live-gateway",
-        latencyMs,
-        httpStatus: response.httpStatus,
-        usage: response.usage,
-        analysis,
-      };
-    } catch (err) {
-      const latencyMs = Math.max(1, Date.now() - started);
-      const msg = err?.name === "TimeoutError" ? `Timed out after ${timeoutMs}ms` : err?.message || "Provider request failed";
-      return {
-        providerId: cfg.providerId,
-        providerName: cfg.providerName,
-        accent: cfg.accent,
-        model: cfg.model,
-        status: "error",
-        mode: "live-gateway",
-        latencyMs,
-        error: msg,
-        analysis: null,
-      };
+        return {
+          providerId: cfg.providerId,
+          providerName: cfg.providerName,
+          accent: cfg.accent,
+          model: activeModel,
+          status: "ok",
+          mode: "live-gateway",
+          latencyMs,
+          httpStatus: response.httpStatus,
+          usage: response.usage,
+          analysis,
+        };
+      } catch (err) {
+        lastErr = err;
+        const msg = err?.message || "";
+        const isModelMissing = /HTTP (400|404)/i.test(msg) && /model|not found|unsupported|does not exist/i.test(msg);
+        if (!isModelMissing || ci === candidates.length - 1 || Date.now() - started >= timeoutMs - 3500) {
+          break;
+        }
+      }
     }
+
+    const latencyMs = Math.max(1, Date.now() - started);
+    const msg =
+      lastErr?.name === "TimeoutError"
+        ? `Timed out after ${timeoutMs}ms`
+        : lastErr?.message || "Provider request failed";
+    return {
+      providerId: cfg.providerId,
+      providerName: cfg.providerName,
+      accent: cfg.accent,
+      model: cfg.model,
+      status: "error",
+      mode: "live-gateway",
+      latencyMs,
+      error: msg,
+      analysis: null,
+    };
   });
 
   const settled = await Promise.all(tasks);
