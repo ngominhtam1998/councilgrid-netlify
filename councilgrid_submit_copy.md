@@ -1,12 +1,12 @@
 # CouncilGrid — Netlify Unwrapped 2026 Week 2 Submission & Day-0 Deploy Kit
 
 > **CRITICAL TIMING LOCK:**
-> - **DO NOT deploy before Mon Dec 8, 2026 `08:00 UTC` (Week 2 Open / 12:00 AM PT)!**
-> - **Deploy & submit on Day-0 (Mon Dec 8 `08:00 UTC`+)** and freeze production deploys before **Mon Dec 14, 2026 `23:59 PT` (`2026-12-15 07:59 UTC`)** until winners are announced **Fri Dec 18, 2026**!
+> - **DO NOT deploy before Tue Dec 8, 2026 `08:00 UTC` (Week 2 Open / 12:00 AM PT)!**
+> - **Deploy & submit on Day-0 (Tue Dec 8 `08:00 UTC`+)** and freeze production deploys before **Mon Dec 14, 2026 `23:59 PT` (`2026-12-15 07:59 UTC`)** until winners are announced **Fri Dec 18, 2026**!
 
 ---
 
-## 1. Exact Day-0 Production Deploy Commands (Mon Dec 8, `>= 08:00 UTC`)
+## 1. Exact Day-0 Production Deploy Commands (Tue Dec 8, `>= 08:00 UTC`)
 
 Run from `C:\Users\DELL\.gemini\antigravity\scratch\survival-30d\hackathons\netlify-councilgrid`:
 
@@ -64,7 +64,7 @@ Invoke-RestMethod -Method Post -Uri "https://councilgrid-unwrapped-2026.netlify.
    - Outputs real shippable team artifacts: ADR Markdown, Slack incident summary, Jira ticket checklist, and a crisp `1200×630` Canvas 2D PNG Decision Card.
 3. **Polish & Reliability:**
    - Distinct *Swiss Architectural Engineering Studio / Dieter Rams Precision Desk* design (zero generic purple AI-slop).
-   - Graceful 2/3 quorum resilience if any upstream model times out, plus per-IP sliding-window rate limiting and `420`-token caps to protect free-plan credits throughout judging.
+   - Graceful 2/3 quorum resilience if any upstream model times out, plus per-IP sliding-window rate limiting and `900`-token caps to protect free-plan credits throughout judging.
 
 ---
 

@@ -142,7 +142,8 @@ export function buildProviderEndpoint(providerId, baseUrl, model) {
   const clean = stripTrailingSlash(baseUrl);
   if (providerId === "openai") {
     if (clean.endsWith("/chat/completions")) return clean;
-    return `${clean}/chat/completions`;
+    if (clean.endsWith("/v1")) return `${clean}/chat/completions`;
+    return `${clean}/v1/chat/completions`;
   }
   if (providerId === "gemini") {
     if (clean.endsWith(":generateContent")) return clean;
@@ -446,7 +447,7 @@ export async function runLiveGatewayCouncil({
   const configs = getProviderConfigs(env);
   const explicitGatewayUrl = env.NETLIFY_AI_GATEWAY_URL || "";
   const explicitGatewayKey = env.NETLIFY_AI_GATEWAY_KEY || "";
-  const timeoutMs = Number(env.COUNCIL_PROVIDER_TIMEOUT_MS) || 14000;
+  const timeoutMs = Number(env.COUNCIL_PROVIDER_TIMEOUT_MS) || 22000;
   const maxTokens = Number(env.COUNCIL_MAX_OUTPUT_TOKENS) || CREDIT_GUARD.maxOutputTokensPerModel;
   const { systemPrompt, userPrompt, template } = buildCouncilPrompts({ templateId, title, prompt, posture });
 

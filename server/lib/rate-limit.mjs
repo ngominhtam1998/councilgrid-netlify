@@ -2,7 +2,7 @@ export const CREDIT_GUARD = Object.freeze({
   maxTitleChars: 120,
   maxPromptChars: 1800,
   minPromptChars: 24,
-  maxOutputTokensPerModel: Number(process.env.COUNCIL_MAX_OUTPUT_TOKENS) || 420,
+  maxOutputTokensPerModel: Number(process.env.COUNCIL_MAX_OUTPUT_TOKENS) || 900,
   rateLimitMax: Number(process.env.COUNCIL_RATE_LIMIT_MAX) || 12,
   rateLimitWindowMs: Number(process.env.COUNCIL_RATE_LIMIT_WINDOW_MS) || 10 * 60 * 1000,
 });

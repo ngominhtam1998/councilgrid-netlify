@@ -54,6 +54,10 @@ test("01. buildProviderEndpoint normalizes OpenAI URLs cleanly", () => {
     "https://api.netlify.com/ai-gateway/openai/v1/chat/completions"
   );
   assert.equal(
+    buildProviderEndpoint("openai", "https://api.netlify.com/ai-gateway/openai", "gpt-5.4-nano"),
+    "https://api.netlify.com/ai-gateway/openai/v1/chat/completions"
+  );
+  assert.equal(
     buildProviderEndpoint("openai", "https://gw.example.com/v1/chat/completions", "gpt-5.4-nano"),
     "https://gw.example.com/v1/chat/completions"
   );

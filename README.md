@@ -18,7 +18,7 @@ Normally, building a work tool that queries OpenAI, Google Gemini, and Anthropic
 With **Netlify AI Gateway**, `CouncilGrid` requires **zero user API keys**:
 - After the first `netlify deploy --prod`, Netlify automatically injects `OPENAI_BASE_URL` + `OPENAI_API_KEY`, `GOOGLE_GEMINI_BASE_URL` + `GEMINI_API_KEY`, `ANTHROPIC_BASE_URL` + `ANTHROPIC_API_KEY`, and `NETLIFY_AI_GATEWAY_URL` + `NETLIFY_AI_GATEWAY_KEY` directly into Netlify Functions at request time.
 - One `POST /api/council` call fans out in parallel via native `fetch()` (`Promise.all`) to all 3 frontier models using zero external npm dependencies.
-- Built-in **Credit-Guard controls** (`420` max output tokens/model, `1,800`-char prompt cap, `12 req / 10 min` per-IP sliding-window rate limiter, and zero-credit initial preview load) protect Netlify's free 300 monthly credits against bots and traffic spikes.
+- Built-in **Credit-Guard controls** (`900` max output tokens/model, `1,800`-char prompt cap, `12 req / 10 min` per-IP sliding-window rate limiter, and zero-credit initial preview load) protect Netlify's free 300 monthly credits against bots and traffic spikes.
 
 ---
 
@@ -92,7 +92,7 @@ netlify-councilgrid/
 
 | Provider | Default Model | Auto-Injected Env Vars | REST Path |
 |---|---|---|---|
-| **OpenAI** | `gpt-5.4-nano` | `OPENAI_BASE_URL` + `OPENAI_API_KEY` | `/chat/completions` (`Authorization: Bearer`) |
+| **OpenAI** | `gpt-5.4-nano` | `OPENAI_BASE_URL` + `OPENAI_API_KEY` | `/v1/chat/completions` (`Authorization: Bearer`) |
 | **Google Gemini** | `gemini-3.5-flash-lite` | `GOOGLE_GEMINI_BASE_URL` + `GEMINI_API_KEY` | `/v1beta/models/{model}:generateContent` (`x-goog-api-key`) |
 | **Anthropic** | `claude-haiku-5-5` | `ANTHROPIC_BASE_URL` + `ANTHROPIC_API_KEY` | `/v1/messages` (`x-api-key`, `anthropic-version: 2023-06-01`) |
 | **Explicit Gateway** | Fallback / Telemetry | `NETLIFY_AI_GATEWAY_URL` + `NETLIFY_AI_GATEWAY_KEY` | Detected & surfaced in Telemetry Drawer |
